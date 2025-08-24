@@ -3,19 +3,34 @@ import pandas as pd
 from pandas import DataFrame
 from collections import OrderedDict
 import json
+import os
 
-CWD: Path = Path.cwd()
+CWD: Path = Path.cwd().absolute()
+THIS_DIR: Path = Path(__file__).parent.absolute()
+L_EQUAL_B2B_DIM: Path = THIS_DIR / "L-equal-B2B-secpropsdimsprops-Eurocode3-UK-07_11_2023.xlsx"
+JSON_DIR: Path = Path(__file__).parent.parent.absolute() / "json" / "sections"
+os.makedirs(name=JSON_DIR, exist_ok=True)  # Ensure the JSON directory exists
 
-L_EQUAL_B2B_DIM: Path = Path.cwd() / ".excel/sections/L-equal-B2B-secpropsdimsprops-EC3UKNA-UK-11-07-2024.xlsx"
-L_EQUAL_B2B_DATA: DataFrame = pd.read_excel(io=L_EQUAL_B2B_DIM, engine="openpyxl", sheet_name="datasheet", header=0)
-L_EQUAL_B2B_DF: DataFrame = pd.DataFrame(data=L_EQUAL_B2B_DATA)
+def main() -> None:
+    L_EQUAL_B2B_DATA: DataFrame = pd.read_excel(io=L_EQUAL_B2B_DIM, engine="openpyxl", sheet_name="Sheet2", header=0)
+    L_EQUAL_B2B_DF: DataFrame = pd.DataFrame(data=L_EQUAL_B2B_DATA)
 
-L_EQUAL_B2B_DF["is_additional"] = L_EQUAL_B2B_DF["is_additional"].apply(lambda x: False if pd.isnull(x) else True)
-L_EQUAL_B2B_DF["designation"] = L_EQUAL_B2B_DF.apply(lambda row: str(row.iloc[0]) + "x" + str(row.iloc[1]), axis=1) # 'h x h' + 't'
-L_EQUAL_B2B_DF["designation"] = L_EQUAL_B2B_DF["designation"].str.replace(" ", "") 
-L_EQUAL_B2B_DF["hxh"] = L_EQUAL_B2B_DF["hxh"].str.replace(" ", "")
-_designation = L_EQUAL_B2B_DF.pop("designation")  # Remove the 'designation' column
-L_EQUAL_B2B_DF.insert(0, "designation", _designation)  # Insert 'designation' column at the beginning
+    L_EQUAL_B2B_DF["histar_fy"] = L_EQUAL_B2B_DF["histar_fy"].apply(lambda x: False if pd.isnull(x) else True)
+    L_EQUAL_B2B_DF["designation"] = L_EQUAL_B2B_DF.apply(lambda row: str(row.iloc[0]) + "x" + str(row.iloc[1]), axis=1) # 'h x h' + 't'
+    L_EQUAL_B2B_DF["designation"] = L_EQUAL_B2B_DF["designation"].str.replace(" ", "") 
+    L_EQUAL_B2B_DF["hxh"] = L_EQUAL_B2B_DF["hxh"].str.replace(" ", "")
+    _designation = L_EQUAL_B2B_DF.pop("designation")  # Remove the 'designation' column
+    L_EQUAL_B2B_DF.insert(0, "designation", _designation)  # Insert 'designation' column at the beginning
+
+    L_EQUAL_B2B_DF.rename(columns={"I_T": "I_t"}, inplace=True)  # Rename I_T to I_t
+    
+
+    print(L_EQUAL_B2B_DIM.exists())
+    print(L_EQUAL_B2B_DF.head())
+    print(L_EQUAL_B2B_DF.columns.to_list())
+    L_EQUAL_B2B_json(dataframe=L_EQUAL_B2B_DF, json_file="L_EQUAL_B2B.json")
+    print("\n 😁", end="\n")
+
 
 def L_EQUAL_B2B_json(dataframe: DataFrame, json_file: str) -> None:
     json_object = {}
@@ -40,8 +55,4 @@ def L_EQUAL_B2B_json(dataframe: DataFrame, json_file: str) -> None:
             json.dump(obj=json_object, fp=file, indent=2)
 
 if __name__ == "__main__":
-    print(L_EQUAL_B2B_DIM.exists())
-    # print(L_EQUAL_B2B_DF.head())
-    # print(L_EQUAL_B2B_DF.columns)
-    L_EQUAL_B2B_json(dataframe=L_EQUAL_B2B_DF, json_file="L_EQUAL_B2B.json")
-    print("\n 😁", end="\n")
+    main()

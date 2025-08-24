@@ -33,17 +33,22 @@ def main() -> None:
     UB_DF.insert(loc=0, column="designation", value=_designation)  # Insert 'designation' column at the beginning
     UB_DF.drop(columns=["section_designation"], inplace=True)  # Drop the original 'section_designation' column
 
+    # Rename columns I should have done in Excel; `I_T` to `I_t`, `sa_per_metre` to `surface_area_per_metre` and `sa_per_tonne` to `surface_area_per_tonne`
+    UB_DF.rename(columns={"I_T": "I_t",
+                          "sa_per_metre": "surface_area_per_metre",
+                          "sa_per_tonne": "surface_area_per_tonne"}, inplace=True)
+
     print(f"{CWD} - exists: {CWD.is_dir()}") # .is_dir() implies .exists()
     print(f"{THIS_DIR} - exists: {THIS_DIR.is_dir()}") # .is_dir() implies .exists()
     print(f"{UB_DIM} - exists: {UB_DIM.is_file()}") # .is_file() implies .exists()
 
     print(f"Processing {len(UB_DF)} UB sections...")
     print(f"Columns: {', '.join(UB_DF.columns.to_list()[:5])}...")
-    ub_json(dataframe=UB_DF, json_file="UB.json")
+    process_json(dataframe=UB_DF, json_file="UB.json")
     print("UB processing complete!")
 
 
-def ub_json(dataframe: DataFrame, json_file: str) -> None:
+def process_json(dataframe: DataFrame, json_file: str) -> None:
     print(f"Writing {len(dataframe)} sections to {json_file}...")
     
     json_object = {}

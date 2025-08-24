@@ -1,5 +1,5 @@
 # Orange Book Scraper
-
+## Explanatory Notes <https://orangebook.arcelormittal.com/explanatory-notes>
 This tool scrapes Excel file links from the ArcelorMittal Orange Book website. It comes in both Python and Go versions, with built-in progress tracking and the ability to resume if interrupted.
 
 The scraper works by iterating through different page nodes, extracting Excel file links, and saving them to a text file. You can also download all the found files automatically. It handles network errors gracefully and won't re-download files you already have.

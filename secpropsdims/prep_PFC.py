@@ -1,44 +1,84 @@
 from pathlib import Path
 import pandas as pd
-from pandas import DataFrame
+from pandas import DataFrame, Series
+from typing import Any
 from collections import OrderedDict
+import os
 import json
+from tqdm import tqdm
 
-CWD: Path = Path.cwd()
+CWD: Path = Path.cwd().absolute()
+THIS_DIR: Path = Path(__file__).parent.absolute()
+PFC_DIM: Path = THIS_DIR / "PFC-secpropsdimsprops-Eurocode3-UK-09_11_2023.xlsx"
+JSON_DIR: Path = Path(__file__).parent.parent.absolute() / "json" / "sections"
+os.makedirs(name=JSON_DIR, exist_ok=True)  # Ensure the JSON directory exists
 
-PFC_DIM: Path = Path.cwd() / ".excel/sections/PFC-secpropsdimsprops-EC3UKNA-UK-11-07-2024.xlsx"
-PFC_DATA: DataFrame = pd.read_excel(io=PFC_DIM, engine="openpyxl", sheet_name="datasheet", header=0)
-PFC_DF: DataFrame = pd.DataFrame(data=PFC_DATA)
+def main() -> None:
+    PFC_DATA: DataFrame = pd.read_excel(io=PFC_DIM, engine='openpyxl', sheet_name="Sheet2", header=0)
+    PFC_DF: DataFrame = pd.DataFrame(data=PFC_DATA)
+    
+    PFC_DF["histar_fy"] = PFC_DF["histar_fy"].apply(lambda x: False if pd.isnull(x) else True) # additional sections
+    
+    # -- Make 'designation' by taking 'section_designation', removing spaces
+    PFC_DF["designation"] = PFC_DF["section_designation"].str.replace(" ", "") 
 
-PFC_DF["is_additional"] = PFC_DF["is_additional"].apply(lambda x: False if pd.isnull(x) else True)
-PFC_DF["designation"] = PFC_DF.apply(lambda row: str(row.iloc[0]) + str(row.iloc[1]), axis=1) # 'serial_size' + 'mass_marker' 
-PFC_DF["designation"] = PFC_DF["designation"].str.replace(" ", "") 
-PFC_DF["serial_size"] = PFC_DF["serial_size"].str.replace(" ", "")
-PFC_DF.drop(PFC_DF.columns[1], axis=1, inplace=True) # drop 'mass_marker' column
-_designation = PFC_DF.pop("designation")  # Remove the 'designation' column
-PFC_DF.insert(loc=0, column="designation", value=_designation)  # Insert 'designation' column at the beginning
+    # -- Make 'serial_size' by taking 'designation' by removing the mass marker i.e remove "x607" from "1100x400x607"
+    # # rsplit("x", n=1) splits from right at the LAST "x" only, creating ["1100x400", "607"], then [0] takes the first part
+    PFC_DF["serial_size"] = PFC_DF["designation"].str.rsplit("x", n=1).str[0]
 
-def PFC_json(dataframe, json_file):
+    _serial_size: Series = PFC_DF.pop("serial_size")  # Remove the 'serial_size' column
+    PFC_DF.insert(loc=1, column="serial_size", value=_serial_size)
+    _designation: Series = PFC_DF.pop("designation")  # Remove the 'designation' column
+    PFC_DF.insert(loc=0, column="designation", value=_designation)  # Insert 'designation' column at the beginning
+    PFC_DF.drop(columns=["section_designation"], inplace=True)  # Drop the original 'section_designation' column
+
+    # Rename columns I should have done in Excel; `I_T` to `I_t`, `sa_per_metre` to `surface_area_per_metre` and `sa_per_tonne` to `surface_area_per_tonne`
+    PFC_DF.rename(columns={"I_T": "I_t",
+                          "sa_per_metre": "surface_area_per_metre",
+                          "sa_per_tonne": "surface_area_per_tonne"}, inplace=True)
+
+    print(f"{CWD} - exists: {CWD.is_dir()}") # .is_dir() implies .exists()
+    print(f"{THIS_DIR} - exists: {THIS_DIR.is_dir()}") # .is_dir() implies .exists()
+    print(f"{PFC_DIM} - exists: {PFC_DIM.is_file()}") # .is_file() implies .exists()
+
+    
+    print(f"Processing {len(PFC_DF)} PFC sections...")
+    # print(f"Columns: {', '.join(PFC_DF.columns.to_list()[:5])}...")
+    print(f"Columns: {', '.join(PFC_DF.columns.to_list())}...")
+    process_json(dataframe=PFC_DF, json_file="PFC.json")
+    print("PFC processing complete!")
+
+
+def process_json(dataframe: DataFrame, json_file: str) -> None:
+    print(f"Writing {len(dataframe)} sections to {json_file}...")
+    
     json_object = {}
-    for (idx,row) in (dataframe.iterrows()):  # fmt: skip
-        # idx shows not accessed by Pylance, but necessary to unpack dataframe.iterrows() return value which is a tuple # see docs
+    
+    # Progress bar for processing rows
+    for (idx, row) in tqdm(dataframe.iterrows(), 
+                          total=len(dataframe), 
+                          desc="Processing sections", 
+                          unit="section"):
         designation_ = row["designation"]
-        section_data = OrderedDict()  # using ordered dictionary to move Designation key to first item # fmt: skip
+        section_data = OrderedDict()
+        
+        # Add all columns except designation first
         for col in dataframe.columns:
             if col != "designation":
                 section_data[col] = row[col]
 
+        # Add designation and move to beginning
         section_data["designation"] = designation_
-        section_data.move_to_end("designation", last=False)  # last=False moves Designation row to beginning # fmt: skip
+        section_data.move_to_end("designation", last=False)
         json_object[designation_] = section_data
 
-    with open(file=f"{CWD}/json/sections/{json_file}", mode="w") as file:
+    # Write JSON file
+    json_path = JSON_DIR / json_file
+    with open(file=json_path, mode="w") as file:
         json.dump(obj=json_object, fp=file, indent=2)
+    
+    print(f"Successfully wrote {len(json_object)} sections to: {json_path}")
+    print(f"File size: {json_path.stat().st_size / 1024:.1f} KB")
 
 if __name__ == "__main__":
-    print(PFC_DIM.exists())
-    print(PFC_DF.head())
-    print(PFC_DF.columns)
-    PFC_json(dataframe=PFC_DF, json_file="PFC.json")
-
-    print("\n 😁", end="\n")
+    main()
