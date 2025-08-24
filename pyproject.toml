@@ -15,4 +15,5 @@ dependencies = [
     "psycopg2-binary>=2.9.10",
     "polars>=1.32.3",
     "fastexcel>=0.14.0",
+    "jupyter>=1.1.1",
 ]
