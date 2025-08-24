@@ -8,3 +8,4 @@
 - [ ] You can make variants in the classes, e.g. IPE, HEA, HEAA, HEB, HEM, etc. can be variants of a base class `ISection` or `HSection`.
 - [ ] Make sure to handle where designation and serial size are the same especially in IPE
 - [ ] Make sure for unequal angles `i_zz` is actually `i_zz` for specific `s` values
+- [ ] Use  `sqlmodels` and `sqlalchemy` in the main library
