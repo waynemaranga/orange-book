@@ -5,3 +5,5 @@
 *.ods
 *.odt
 *.json
+
+!secpropsdims/

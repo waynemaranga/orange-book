@@ -1,3 +1,5 @@
+// Orange Book Scraper - Go implementation
+// A robust web scraper for extracting Excel file links from the ArcelorMittal Orange Book website
 module orange-book
 
 go 1.21

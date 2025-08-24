@@ -1,11 +1,12 @@
 [project]
 name = "orange-book"
-version = "0.1.0"
-description = "Add your description here"
+version = "1.0.0"
+description = "A robust web scraper for extracting Excel file links from the ArcelorMittal Orange Book website"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
     "bs4>=0.0.2",
-    "jupyter>=1.1.1",
-    "selenium>=4.35.0",
+    "beautifulsoup4>=4.12.0",
+    "httpx>=0.25.0",
+    "tqdm>=4.67.1",
 ]
