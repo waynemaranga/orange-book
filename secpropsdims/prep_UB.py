@@ -5,6 +5,7 @@ from typing import Any
 from collections import OrderedDict
 import os
 import json
+from tqdm import tqdm
 
 CWD: Path = Path.cwd().absolute()
 THIS_DIR: Path = Path(__file__).parent.absolute()
@@ -26,7 +27,6 @@ def main() -> None:
     # # rsplit("x", n=1) splits from right at the LAST "x" only, creating ["1100x400", "607"], then [0] takes the first part
     UB_DF["serial_size"] = UB_DF["designation"].str.rsplit("x", n=1).str[0]
 
-
     _serial_size: Series = UB_DF.pop("serial_size")  # Remove the 'serial_size' column
     UB_DF.insert(loc=1, column="serial_size", value=_serial_size)
     _designation: Series = UB_DF.pop("designation")  # Remove the 'designation' column
@@ -37,30 +37,42 @@ def main() -> None:
     print(f"{THIS_DIR} - exists: {THIS_DIR.is_dir()}") # .is_dir() implies .exists()
     print(f"{UB_DIM} - exists: {UB_DIM.is_file()}") # .is_file() implies .exists()
 
-    print(UB_DIM)
-    print(UB_DIM.exists())
-    print(UB_DF.head())
-    print(UB_DF.columns.to_list())
-    UB_json(dataframe=UB_DF, json_file="UB.json")
-    # print("\n 😁", end="\n")
+    print(f"Processing {len(UB_DF)} UB sections...")
+    print(f"Columns: {', '.join(UB_DF.columns.to_list()[:5])}...")
+    ub_json(dataframe=UB_DF, json_file="UB.json")
+    print("UB processing complete!")
 
 
-def UB_json(dataframe, json_file) -> None:
-        json_object = {}
-        for (idx,row) in (dataframe.iterrows()):  # fmt: skip
-            # idx shows not accessed by Pylance, but necessary to unpack dataframe.iterrows() return value which is a tuple # see docs
-            designation_ = row["designation"]
-            section_data = OrderedDict()  # using ordered dictionary to move Designation key to first item # fmt: skip
-            for col in dataframe.columns:
-                if col != "designation":
-                    section_data[col] = row[col]
+def ub_json(dataframe: DataFrame, json_file: str) -> None:
+    print(f"Writing {len(dataframe)} sections to {json_file}...")
     
-            section_data["designation"] = designation_
-            section_data.move_to_end("designation", last=False)  # last=False moves Designation row to beginning # fmt: skip
-            json_object[designation_] = section_data
+    json_object = {}
     
-        with open(file=f"{JSON_DIR}/{json_file}", mode="w") as file:
-            json.dump(obj=json_object, fp=file, indent=2)
+    # Progress bar for processing rows
+    for (idx, row) in tqdm(dataframe.iterrows(), 
+                          total=len(dataframe), 
+                          desc="Processing sections", 
+                          unit="section"):
+        designation_ = row["designation"]
+        section_data = OrderedDict()
+        
+        # Add all columns except designation first
+        for col in dataframe.columns:
+            if col != "designation":
+                section_data[col] = row[col]
+
+        # Add designation and move to beginning
+        section_data["designation"] = designation_
+        section_data.move_to_end("designation", last=False)
+        json_object[designation_] = section_data
+
+    # Write JSON file
+    json_path = JSON_DIR / json_file
+    with open(file=json_path, mode="w") as file:
+        json.dump(obj=json_object, fp=file, indent=2)
+    
+    print(f"Successfully wrote {len(json_object)} sections to: {json_path}")
+    print(f"File size: {json_path.stat().st_size / 1024:.1f} KB")
 
 if __name__ == "__main__":
     main()
