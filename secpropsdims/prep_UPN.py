@@ -47,6 +47,10 @@ def main() -> None:
     UPN_DF.rename(columns={"I_T": "I_t",
                           "sa_per_metre": "surface_area_per_metre",
                           "sa_per_tonne": "surface_area_per_tonne"}, inplace=True)
+    
+    UPN_DF.rename(columns={"r1": "r_1"}, inplace=True)  # Rename r1 to r_1
+    UPN_DF.rename(columns={"r2": "r_2"}, inplace=True)  # Rename r2 to r_2
+
 
     print(f"{CWD} - exists: {CWD.is_dir()}") # .is_dir() implies .exists()
     print(f"{THIS_DIR} - exists: {THIS_DIR.is_dir()}") # .is_dir() implies .exists()

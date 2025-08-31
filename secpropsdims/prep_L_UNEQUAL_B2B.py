@@ -23,7 +23,11 @@ def main() -> None:
     L_UNEQUAL_B2B_DF.insert(0, "designation", _designation)  # Insert 'designation' column at the beginning
 
     L_UNEQUAL_B2B_DF.rename(columns={"I_T": "I_t"}, inplace=True)  # Rename I_T to I_t
-    
+    L_UNEQUAL_B2B_DF.rename(columns={"mass_per_metre": "total_mass_per_metre"}, inplace=True)  # ...
+    L_UNEQUAL_B2B_DF.rename(columns={"A": "total_area"}, inplace=True)  # ...
+    L_UNEQUAL_B2B_DF.rename(columns={"ny": "n_y"}, inplace=True)  # Rename r2 to r_2
+
+   
 
     print(L_UNEQUAL_B2B_DIM.exists())
     print(L_UNEQUAL_B2B_DF.head())
