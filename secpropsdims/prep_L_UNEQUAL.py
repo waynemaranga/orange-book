@@ -23,6 +23,12 @@ def main() -> None:
     L_UNEQUAL_DF.insert(0, "designation", _designation)  # Insert 'designation' column at the beginning
 
     L_UNEQUAL_DF.rename(columns={"I_T": "I_t"}, inplace=True)  # Rename I_T to I_t
+    L_UNEQUAL_DF.rename(columns={"r1": "r_1"}, inplace=True)  # Rename r1 to r_1
+    L_UNEQUAL_DF.rename(columns={"r2": "r_2"}, inplace=True)  # Rename r2 to r_2
+    L_UNEQUAL_DF.rename(columns={"cy": "c_y"}, inplace=True)  # Rename r2 to r_2
+    L_UNEQUAL_DF.rename(columns={"cz": "c_z"}, inplace=True)  # Rename r2 to r_2
+    # FUTURE: TODO: drop the histar_fy (as well as is_additional) from EU/UK JSONs with one script
+    # TODO: the same script should collect all columns for documentation
     
 
     print(L_UNEQUAL_DIM.exists())

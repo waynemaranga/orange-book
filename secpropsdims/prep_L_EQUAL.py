@@ -23,6 +23,8 @@ def main() -> None:
     L_EQUAL_DF.insert(0, "designation", _designation)  # Insert 'designation' column at the beginning
 
     L_EQUAL_DF.rename(columns={"I_T": "I_t"}, inplace=True)  # Rename I_T to I_t
+    L_EQUAL_DF.rename(columns={"r1": "r_1"}, inplace=True)  # Rename r1 to r_1
+    L_EQUAL_DF.rename(columns={"r2": "r_2"}, inplace=True)  # Rename r2 to r_2
     
 
     print(L_EQUAL_DIM.exists())
